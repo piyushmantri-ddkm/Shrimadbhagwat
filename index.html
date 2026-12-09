@@ -208,6 +208,34 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+
+  <!-- Smart Image Fallback Helper (loaded in <head> so it is ready before any <img> parses) -->
+  <script>
+    function handleImgError(img) {
+      const exts = [".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"];
+      const base = img.getAttribute("data-base");
+      const currentSrc = img.getAttribute("src") || "";
+
+      // Build list of alternate extensions excluding the initial one
+      let attempt = parseInt(img.getAttribute("data-attempt") || "0", 10);
+      const initialExt = currentSrc.includes(".") ? currentSrc.slice(currentSrc.lastIndexOf(".")) : "";
+      const candidates = exts.filter(ext => ext !== initialExt);
+
+      if (base && attempt < candidates.length) {
+        img.setAttribute("data-attempt", String(attempt + 1));
+        img.src = base + candidates[attempt];
+        return;
+      }
+
+      // All extensions failed: hide broken <img> and reveal sibling .img-fallback
+      img.onerror = null;
+      img.style.display = "none";
+      const fallback = img.parentElement ? img.parentElement.querySelector(".img-fallback") : null;
+      if (fallback) {
+        fallback.style.display = "flex";
+      }
+    }
+  </script>
 </head>
 <body class="antialiased selection:bg-gold-400 selection:text-maroon-950">
 
@@ -321,11 +349,11 @@
           <div class="absolute -inset-3 rounded-full bg-gradient-to-tr from-gold-400/35 via-amber-300/30 to-orange-400/30 blur-xl pointer-events-none"></div>
           <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full royal-gold-frame">
             <div class="w-full h-full rounded-full overflow-hidden bg-gradient-to-b from-maroon-900 via-maroon-800 to-amber-900 flex items-center justify-center border-2 border-ivory">
-              <img id="img-krishna" src="" alt="भगवान श्रीकृष्ण"
-                class="w-full h-full object-cover object-top"
-                onerror="handleImageFallback(this, 'fallback-krishna')" />
+              <img id="img-krishna" src="images/krishna.jpg" data-base="images/krishna" alt="भगवान श्रीकृष्ण"
+                class="block w-full h-full object-cover object-top"
+                onerror="handleImgError(this)" />
               <!-- Seamless Devotional Krishna Flute & Peacock Feather SVG Fallback -->
-              <div id="fallback-krishna" class="hidden w-full h-full flex flex-col items-center justify-center p-3 text-center">
+              <div class="img-fallback w-full h-full flex-col items-center justify-center p-3 text-center" style="display: none;">
                 <svg class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow" viewBox="0 0 120 120" fill="none" aria-label="Shri Krishna Flute and Morpankh">
                   <!-- Peacock Feather (Morpankh) -->
                   <path d="M60 14 C82 22, 88 52, 60 76 C32 52, 38 22, 60 14 Z" fill="#0B6E75" stroke="#E5B94C" stroke-width="2" />
@@ -355,12 +383,12 @@
 
         <!-- IMAGE SLOT 2: मोर वाला 'श्रीमद्‌भागवत कथा ज्ञान यज्ञ' का ग्राफ़िक (images/title-graphic.png) with Ornate Typography + Peacock SVG Fallback -->
         <div class="w-full max-w-2xl mb-4 flex flex-col items-center justify-center">
-          <img id="img-title-graphic" src="" alt="श्रीमद्‌भागवत कथा ज्ञान यज्ञ"
-            class="max-h-48 sm:max-h-60 w-auto object-contain drop-shadow-md mx-auto"
-            onerror="handleImageFallback(this, 'fallback-title-graphic')" />
+          <img id="img-title-graphic" src="images/title-graphic.png" data-base="images/title-graphic" alt="श्रीमद्‌भागवत कथा ज्ञान यज्ञ"
+            class="block max-h-48 sm:max-h-60 w-auto max-w-full object-contain drop-shadow-md mx-auto"
+            onerror="handleImgError(this)" />
 
           <!-- Seamless Fallback: Ornate Calligraphy Title + Colorful Peacock SVG -->
-          <div id="fallback-title-graphic" class="hidden flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-5">
+          <div class="img-fallback flex-col md:flex-row items-center justify-center gap-3 sm:gap-5" style="display: none;">
             <div class="text-center md:text-right">
               <h1 id="hero-main-title" class="katha-calligraphy text-4xl sm:text-6xl md:text-[3.8rem] leading-[1.15]">
                 श्रीमद्‌भागवत<br />कथा ज्ञान यज्ञ
@@ -451,11 +479,11 @@
         <div class="relative shrink-0">
           <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full royal-gold-frame">
             <div class="w-full h-full rounded-full overflow-hidden bg-gradient-to-b from-peach via-blush to-amber-100 border-2 border-ivory flex items-center justify-center">
-              <img id="img-maharaj" src="" alt="आचार्य पंडित श्री पुष्पानन्दन जी महाराज"
-                class="w-full h-full object-cover object-top"
-                onerror="handleImageFallback(this, 'fallback-maharaj')" />
+              <img id="img-maharaj" src="images/maharaj.jpg" data-base="images/maharaj" alt="आचार्य पंडित श्री पुष्पानन्दन जी महाराज"
+                class="block w-full h-full object-cover object-top"
+                onerror="handleImgError(this)" />
               <!-- Seamless Devotional Speaker / Tilak SVG Fallback -->
-              <div id="fallback-maharaj" class="hidden w-full h-full flex flex-col items-center justify-center p-4">
+              <div class="img-fallback w-full h-full flex-col items-center justify-center p-4" style="display: none;">
                 <svg class="w-24 h-24 text-maroon-900" viewBox="0 0 100 100" fill="none" aria-label="Katha Vachak Emblem">
                   <circle cx="50" cy="50" r="44" fill="#FEF7DF" stroke="#C9962B" stroke-width="2" />
                   <!-- Sacred Tilak & Swastik/Om Accent -->
@@ -692,11 +720,11 @@
             <div class="relative mb-4">
               <div class="w-36 h-44 sm:w-40 sm:h-48 rounded-2xl royal-gold-frame">
                 <div class="w-full h-full rounded-xl overflow-hidden bg-gradient-to-b from-ivory to-peach border border-ivory flex items-center justify-center">
-                  <img id="img-dwarkadas" src="" alt="स्वर्गीय सेठ श्री द्वारकादास जी - शांता बाई जी मंत्री"
-                    class="w-full h-full object-cover object-top"
-                    onerror="handleImageFallback(this, 'fallback-dwarkadas')" />
+                  <img id="img-dwarkadas" src="images/dwarkadas-shantabai.jpg" data-base="images/dwarkadas-shantabai" alt="स्वर्गीय सेठ श्री द्वारकादास जी - शांता बाई जी मंत्री"
+                    class="block w-full h-full object-cover object-top"
+                    onerror="handleImgError(this)" />
                   <!-- Respectful Diya/Floral Memorial SVG Fallback -->
-                  <div id="fallback-dwarkadas" class="hidden w-full h-full flex flex-col items-center justify-center p-3">
+                  <div class="img-fallback w-full h-full flex-col items-center justify-center p-3" style="display: none;">
                     <svg class="w-20 h-20" viewBox="0 0 90 90" fill="none" aria-label="Memorial Emblem">
                       <circle cx="45" cy="45" r="38" fill="#FEF7DF" stroke="#C9962B" stroke-width="1.8" stroke-dasharray="4 3" />
                       <path d="M45 20 C51 31, 53 39, 45 48 C37 39, 39 31, 45 20 Z" fill="#F59E0B" />
@@ -720,11 +748,11 @@
             <div class="relative mb-4">
               <div class="w-36 h-44 sm:w-40 sm:h-48 rounded-2xl royal-gold-frame">
                 <div class="w-full h-full rounded-xl overflow-hidden bg-gradient-to-b from-ivory to-peach border border-ivory flex items-center justify-center">
-                  <img id="img-shakuntala" src="" alt="स्वर्गीय श्रीमती शकुंतला रमेशचंद्र जी माहेश्वरी (मंत्री)"
-                    class="w-full h-full object-cover object-top"
-                    onerror="handleImageFallback(this, 'fallback-shakuntala')" />
+                  <img id="img-shakuntala" src="images/shakuntala.jpg" data-base="images/shakuntala" alt="स्वर्गीय श्रीमती शकुंतला रमेशचंद्र जी माहेश्वरी (मंत्री)"
+                    class="block w-full h-full object-cover object-top"
+                    onerror="handleImgError(this)" />
                   <!-- Respectful Diya/Floral Memorial SVG Fallback -->
-                  <div id="fallback-shakuntala" class="hidden w-full h-full flex flex-col items-center justify-center p-3">
+                  <div class="img-fallback w-full h-full flex-col items-center justify-center p-3" style="display: none;">
                     <svg class="w-20 h-20" viewBox="0 0 90 90" fill="none" aria-label="Memorial Emblem">
                       <circle cx="45" cy="45" r="38" fill="#FEF7DF" stroke="#C9962B" stroke-width="1.8" stroke-dasharray="4 3" />
                       <path d="M45 20 C51 31, 53 39, 45 48 C37 39, 39 31, 45 20 Z" fill="#F59E0B" />
@@ -891,32 +919,6 @@
       // 5. Countdown Target: 8 January 2027, 09:00 AM IST (+05:30)
       COUNTDOWN_ISO: "2027-01-08T09:00:00+05:30"
     };
-
-    /* =========================================================================
-       SEAMLESS IMAGE FALLBACK HANDLER
-       If an image in `images/` is not uploaded yet, hide the <img> and show its SVG fallback.
-       ========================================================================= */
-    function handleImageFallback(imgEl, fallbackId) {
-      imgEl.classList.add("hidden");
-      const fallback = document.getElementById(fallbackId);
-      if (fallback) {
-        fallback.classList.remove("hidden");
-      }
-    }
-
-    function initConfiguredImages() {
-      const map = [
-        ["img-krishna", EVENT_CONFIG.IMAGES.krishna],
-        ["img-title-graphic", EVENT_CONFIG.IMAGES.titleGraphic],
-        ["img-maharaj", EVENT_CONFIG.IMAGES.maharaj],
-        ["img-dwarkadas", EVENT_CONFIG.IMAGES.dwarkadasShantabai],
-        ["img-shakuntala", EVENT_CONFIG.IMAGES.shakuntala]
-      ];
-      map.forEach(([id, src]) => {
-        const el = document.getElementById(id);
-        if (el) el.src = src;
-      });
-    }
 
     /* =========================================================================
        CUSTOM SVG ICONS FOR EACH OF THE 7 DAYS
@@ -1666,7 +1668,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      initConfiguredImages();
       document.getElementById("venue-maps-btn").href = EVENT_CONFIG.GOOGLE_MAPS_URL;
       document.getElementById("yt-live-btn").href = EVENT_CONFIG.YOUTUBE_URL;
       setLanguage("hi");
